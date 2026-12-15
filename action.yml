@@ -59,6 +59,13 @@ inputs:
     default: "0.120.1"
     description: |
       Specifies the version of Grype to be installed and used without the leading `v`
+  fail-on-high-critical:
+    required: false
+    default: "true"
+    description: |
+      Specifies whether HIGH/CRITICAL vulnerabilities should fail the action.
+      Set to false for non-release builds to report vulnerabilities without blocking the build.
+
 outputs:
   scan-results:
     value: ${{ steps.generate-outputs.outputs.scan-results }}
@@ -330,7 +337,7 @@ runs:
         output-format: json
         # Fail build on HIGH/CRITICAL
         severity-cutoff: high
-        fail-build: true
+        fail-build: ${{ inputs.fail-on-high-critical == 'true' }}
         only-fixed: ${{ inputs.allow-unfixed }}
         grype-version: v${{ inputs.grype-version }}
         # NB - download-grype will already have restored, updated and cached the Grype DB as needed
